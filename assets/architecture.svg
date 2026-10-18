@@ -1,0 +1,273 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="archBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B0F14" />
+      <stop offset="50%" stop-color="#0E151F" />
+      <stop offset="100%" stop-color="#080C10" />
+    </linearGradient>
+
+    <!-- Grid Pattern -->
+    <pattern id="archGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#15202B" stroke-width="0.8" opacity="0.4" />
+      <circle cx="24" cy="0" r="0.8" fill="#00E5FF" opacity="0.2" />
+    </pattern>
+
+    <!-- Arrow Markers for Inter-Layer Dataflow -->
+    <marker id="arrowCyan" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <polygon points="0 1, 7 4, 0 7" fill="#00E5FF" />
+    </marker>
+    <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <polygon points="0 1, 7 4, 0 7" fill="#FF5252" />
+    </marker>
+    <marker id="arrowAmber" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <polygon points="0 1, 7 4, 0 7" fill="#FFB300" />
+    </marker>
+    <marker id="arrowPurple" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <polygon points="0 1, 7 4, 0 7" fill="#B388FF" />
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <polygon points="0 1, 7 4, 0 7" fill="#00E676" />
+    </marker>
+
+    <!-- Subtle Drop Shadow -->
+    <filter id="boxShadow" x="-5%" y="-10%" width="110%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.5" />
+    </filter>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="960" height="720" rx="16" fill="url(#archBg)" stroke="#1C2A38" stroke-width="1.5" />
+  <rect width="960" height="720" rx="16" fill="url(#archGrid)" />
+
+  <!-- ==================== HEADER ==================== -->
+  <g transform="translate(36, 32)">
+    <circle cx="6" cy="6" r="5" fill="#00E5FF" />
+    <text x="20" y="10" font-family="'JetBrains Mono', Consolas, monospace" font-size="16" font-weight="800" fill="#FFFFFF" letter-spacing="0.5">
+      ARQUITECTURA DE SOFTWARE &amp; HARDWARE EN CAPAS — SUN TRACKER ESP32
+    </text>
+    <text x="20" y="25" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" font-weight="400" fill="#758E9F">
+      Flujo bidireccional determinístico: Sensado ADC1 ➔ Supervisión de Seguridad ➔ Lazo PI ➔ LEDC PWM ➔ Puente H L298N
+    </text>
+  </g>
+
+  <!-- ==================== NIVEL 1: CLIENTES / PRESENTACIÓN (CIAN) ==================== -->
+  <g transform="translate(36, 75)">
+    <!-- Layer Box -->
+    <rect width="888" height="84" rx="8" fill="#0B1821" stroke="#00E5FF" stroke-width="1.2" stroke-dasharray="4,2" />
+    <rect x="0" y="0" width="180" height="18" rx="4" fill="#00E5FF" />
+    <text x="8" y="13" font-family="'JetBrains Mono', Consolas, monospace" font-size="9" font-weight="800" fill="#0B0F14">NIVEL 1: PRESENTACIÓN / CLIENTES</text>
+
+    <!-- Block 1: Serial Monitor CLI -->
+    <g transform="translate(18, 26)">
+      <rect width="260" height="48" rx="6" fill="#09141D" stroke="#00E5FF" stroke-width="1" filter="url(#boxShadow)" />
+      <text x="12" y="18" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" font-weight="700" fill="#E0F7FA">UART Serial Monitor</text>
+      <text x="12" y="32" font-family="'JetBrains Mono', Consolas, monospace" font-size="9" font-weight="500" fill="#80DEEA">115200 baud · Buffer TX 1024 B</text>
+      <text x="12" y="42" font-family="'JetBrains Mono', Consolas, monospace" font-size="8" fill="#4DD0E1">Boot Banner &amp; Config Dump</text>
+    </g>
+
+    <!-- Block 2: Telemetry Streamer -->
+    <g transform="translate(314, 26)">
+      <rect width="270" height="48" rx="6" fill="#09141D" stroke="#00E5FF" stroke-width="1" filter="url(#boxShadow)" />
+      <text x="12" y="18" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" font-weight="700" fill="#E0F7FA">Despachador de Telemetría</text>
+      <text x="12" y="32" font-family="'JetBrains Mono', Consolas, monospace" font-size="9" font-weight="500" fill="#80DEEA">T_telemetry = 500 ms (2 Hz)</text>
+      <text x="12" y="42" font-family="'JetBrains Mono', Consolas, monospace" font-size="8" fill="#4DD0E1">Frame: [ms] STATE F0..F3 err PI pwm ovr</text>
+    </g>
+
+    <!-- Block 3: Visual Heartbeat -->
+    <g transform="translate(610, 26)">
+      <rect width="260" height="48" rx="6" fill="#09141D" stroke="#00E5FF" stroke-width="1" filter="url(#boxShadow)" />
+      <text x="12" y="18" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" font-weight="700" fill="#E0F7FA">Indicador Óptico (GPIO2)</text>
+      <text x="12" y="32" font-family="'JetBrains Mono', Consolas, monospace" font-size="9" font-weight="500" fill="#80DEEA">LED Heartbeat Onboard</text>
+      <text x="12" y="42" font-family="'JetBrains Mono', Consolas, monospace" font-size="8" fill="#4DD0E1">1Hz (TRACK) · Pulso 5% (NIGHT) · Fijo (FAULT)</text>
+    </g>
+  </g>
+
+  <!-- Connector Level 1 -> Level 2 -->
+  <line x1="449" y1="159" x2="449" y2="183" stroke="#00E5FF" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#arrowCyan)" />
+
+  <!-- ==================== NIVEL 2: GATEWAY / SEGURIDAD & SUPERVISIÓN (ROJO) ==================== -->
+  <g transform="translate(36, 185)">
+    <rect width="888" height="88" rx="8" fill="#1C1014" stroke="#FF5252" stroke-width="1.2" stroke-dasharray="4,2" />
+    <rect x="0" y="0" width="220" height="18" rx="4" fill="#FF5252" />
+    <text x="8" y="13" font-family="'JetBrains Mono', Consolas, monospace" font-size="9" font-weight="800" fill="#0B0F14">NIVEL 2: SEGURIDAD, GUARDS &amp; SUPERVISIÓN</text>
+
+    <!-- Block 1: Watchdog Timer -->
+    <g transform="translate(18, 26)">
+      <rect width="195" height="52" rx="6" fill="#160C0F" stroke="#FF5252" stroke-width="1" filter="url(#boxShadow)" />
+      <text x="12" y="18" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#FFCDD2">Loop Watchdog (WDT)</text>
+      <text x="12" y="32" font-family="'JetBrains Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#EF9A9A">enableLoopWDT()</text>
+      <text x="12" y="44" font-family="'JetBrains Mono', Consolas, monospace" font-size="8" fill="#E57373">Reset hardware en cuelgue</text>
+    </g>
+
+    <!-- Block 2: FSM Safety Supervisor -->
+    <g transform="translate(230, 26)">
+      <rect width="250" height="52" rx="6" fill="#160C0F" stroke="#FF5252" stroke-width="1" filter="url(#boxShadow)" />
+      <text x="12" y="18" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#FFCDD2">FSM Supervisor de Estados</text>
+      <text x="12" y="32" font-family="'JetBrains Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#EF9A9A">TRACKING ⇄ NIGHT ⇄ FAULT</text>
+      <text x="12" y="44" font-family="'JetBrains Mono', Consolas, monospace" font-size="8" fill="#E57373">Histéresis (40/80 ctas) &amp; Persistencia 10s</text>
+    </g>
+
+    <!-- Block 3: Dead-Time Protection -->
+    <g transform="translate(497, 26)">
+      <rect width="205" height="52" rx="6" fill="#160C0F" stroke="#FF5252" stroke-width="1" filter="url(#boxShadow)" />
+      <text x="12" y="18" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#FFCDD2">Guard de Inversión</text>
+      <text x="12" y="32" font-family="'JetBrains Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#EF9A9A">DIR_CHANGE_DEADTIME</text>
+      <text x="12" y="44" font-family="'JetBrains Mono', Consolas, monospace" font-size="8" fill="#E57373">PWM=0 durante 40 ms antes de conmutar</text>
+    </g>
+
+    <!-- Block 4: Limit Switches -->
+    <g transform="translate(718, 26)">
+      <rect width="152" height="52" rx="6" fill="#160C0F" stroke="#FF5252" stroke-width="1" filter="url(#boxShadow)" />
+      <text x="10" y="18" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#FFCDD2">Topes de Carrera</text>
+      <text x="10" y="32" font-family="'JetBrains Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#EF9A9A">USE_LIMIT_SWITCHES</text>
+      <text x="10" y="44" font-family="'JetBrains Mono', Consolas, monospace" font-size="8" fill="#E57373">NC a GND (Fail-safe)</text>
+    </g>
+  </g>
+
+  <!-- Connector Level 2 -> Level 3 -->
+  <line x1="355" y1="273" x2="355" y2="297" stroke="#FF5252" stroke-width="1.5" marker-end="url(#arrowRed)" />
+
+  <!-- ==================== NIVEL 3: DOMINIO & LÓGICA DE CONTROL PI (ÁMBAR) ==================== -->
+  <g transform="translate(36, 299)">
+    <rect width="888" height="92" rx="8" fill="#1C180C" stroke="#FFB300" stroke-width="1.2" stroke-dasharray="4,2" />
+    <rect x="0" y="0" width="235" height="18" rx="4" fill="#FFB300" />
+    <text x="8" y="13" font-family="'JetBrains Mono', Consolas, monospace" font-size="9" font-weight="800" fill="#0B0F14">NIVEL 3: DOMINIO &amp; MODELO MATEMÁTICO PI</text>
+
+    <!-- Block 1: Error Matrix -->
+    <g transform="translate(18, 26)">
+      <rect width="260" height="56" rx="6" fill="#141107" stroke="#FFB300" stroke-width="1" filter="url(#boxShadow)" />
+      <text x="10" y="17" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#FFE082">Cálculo Error Diferencial</text>
+      <text x="10" y="31" font-family="'JetBrains Mono', Consolas, monospace" font-size="8.5" font-weight="600" fill="#FFCA28">e_El = [(F2+F3) - (F0+F1)] / 2</text>
+      <text x="10" y="43" font-family="'JetBrains Mono', Consolas, monospace" font-size="8.5" font-weight="600" fill="#FFCA28">e_Az = [(F1+F3) - (F0+F2)] / 2</text>
+      <text x="10" y="52" font-family="'JetBrains Mono', Consolas, monospace" font-size="7.5" fill="#FFB300">Zona Muerta: |e| ≤ 5.0 cuentas ➔ u=0</text>
+    </g>
+
+    <!-- Block 2: Azimuth PI Controller -->
+    <g transform="translate(300, 26)">
+      <rect width="275" height="56" rx="6" fill="#141107" stroke="#FFB300" stroke-width="1" filter="url(#boxShadow)" />
+      <text x="10" y="17" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#FFE082">Lazo PI Eje Azimut</text>
+      <text x="10" y="31" font-family="'JetBrains Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#FFCA28">Kp = 5.0 · Ki = 0.1 / muestra</text>
+      <text x="10" y="43" font-family="'JetBrains Mono', Consolas, monospace" font-size="8" fill="#FFD54F">Anti-Windup: I_Az = clamp(I + e, ±400)</text>
+      <text x="10" y="52" font-family="'JetBrains Mono', Consolas, monospace" font-size="7.5" fill="#FFB300">u_Az = Kp·e + Ki·I ➔ PWM_AZ &amp; DIR_AZ</text>
+    </g>
+
+    <!-- Block 3: Elevation PI Controller -->
+    <g transform="translate(595, 26)">
+      <rect width="275" height="56" rx="6" fill="#141107" stroke="#FFB300" stroke-width="1" filter="url(#boxShadow)" />
+      <text x="10" y="17" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#FFE082">Lazo PI Eje Elevación</text>
+      <text x="10" y="31" font-family="'JetBrains Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#FFCA28">Kp = 5.0 · Ki = 0.1 / muestra</text>
+      <text x="10" y="43" font-family="'JetBrains Mono', Consolas, monospace" font-size="8" fill="#FFD54F">Anti-Windup: I_El = clamp(I + e, ±400)</text>
+      <text x="10" y="52" font-family="'JetBrains Mono', Consolas, monospace" font-size="7.5" fill="#FFB300">u_El = Kp·e + Ki·I ➔ PWM_EL &amp; DIR_EL</text>
+    </g>
+  </g>
+
+  <!-- Connector Level 3 -> Level 4 -->
+  <line x1="437" y1="391" x2="437" y2="415" stroke="#FFB300" stroke-width="1.5" marker-end="url(#arrowAmber)" />
+
+  <!-- ==================== NIVEL 4: PLANIFICADOR & EVENTOS (PÚRPURA) ==================== -->
+  <g transform="translate(36, 417)">
+    <rect width="888" height="84" rx="8" fill="#161122" stroke="#B388FF" stroke-width="1.2" stroke-dasharray="4,2" />
+    <rect x="0" y="0" width="245" height="18" rx="4" fill="#B388FF" />
+    <text x="8" y="13" font-family="'JetBrains Mono', Consolas, monospace" font-size="9" font-weight="800" fill="#0B0F14">NIVEL 4: PLANIFICACIÓN &amp; DETERMINISMO</text>
+
+    <!-- Block 1: Deterministic Scheduler -->
+    <g transform="translate(18, 25)">
+      <rect width="260" height="48" rx="6" fill="#100C1A" stroke="#B388FF" stroke-width="1" filter="url(#boxShadow)" />
+      <text x="10" y="17" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#EDE7F6">Scheduler No-Bloqueante</text>
+      <text x="10" y="30" font-family="'JetBrains Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#D1C4E9">Ts = 20 ms (50 Hz) determinístico</text>
+      <text x="10" y="42" font-family="'JetBrains Mono', Consolas, monospace" font-size="8" fill="#B39DDB">lastTick += Ts (sin acumulación de deriva)</text>
+    </g>
+
+    <!-- Block 2: Overrun Monitor -->
+    <g transform="translate(300, 25)">
+      <rect width="275" height="48" rx="6" fill="#100C1A" stroke="#B388FF" stroke-width="1" filter="url(#boxShadow)" />
+      <text x="10" y="17" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#EDE7F6">Monitor de Overruns</text>
+      <text x="10" y="30" font-family="'JetBrains Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#D1C4E9">Detección de latencia &gt; Ts</text>
+      <text x="10" y="42" font-family="'JetBrains Mono', Consolas, monospace" font-size="8" fill="#B39DDB">Resincronización instantánea + contador ovr</text>
+    </g>
+
+    <!-- Block 3: Debounce & Timers -->
+    <g transform="translate(595, 25)">
+      <rect width="275" height="48" rx="6" fill="#100C1A" stroke="#B388FF" stroke-width="1" filter="url(#boxShadow)" />
+      <text x="10" y="17" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#EDE7F6">Temporizadores de Seguridad</text>
+      <text x="10" y="30" font-family="'JetBrains Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#D1C4E9">Confirmación FSM por ventana temporal</text>
+      <text x="10" y="42" font-family="'JetBrains Mono', Consolas, monospace" font-size="8" fill="#B39DDB">NIGHT_CONFIRM (10s) · FAULT_CONFIRM (200ms)</text>
+    </g>
+  </g>
+
+  <!-- Connector Level 4 -> Level 5 -->
+  <line x1="437" y1="501" x2="437" y2="525" stroke="#B388FF" stroke-width="1.5" marker-end="url(#arrowPurple)" />
+
+  <!-- ==================== NIVEL 5: PERSISTENCIA & INFRAESTRUCTURA HARDWARE (VERDE) ==================== -->
+  <g transform="translate(36, 527)">
+    <rect width="888" height="114" rx="8" fill="#0C1B14" stroke="#00E676" stroke-width="1.2" stroke-dasharray="4,2" />
+    <rect x="0" y="0" width="260" height="18" rx="4" fill="#00E676" />
+    <text x="8" y="13" font-family="'JetBrains Mono', Consolas, monospace" font-size="9" font-weight="800" fill="#0B0F14">NIVEL 5: INFRAESTRUCTURA, HARDWARE &amp; POTENCIA</text>
+
+    <!-- Block 1: ADC1 Sensors Front-End -->
+    <g transform="translate(18, 26)">
+      <rect width="260" height="76" rx="6" fill="#07130D" stroke="#00E676" stroke-width="1" filter="url(#boxShadow)" />
+      <text x="10" y="17" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#B9F6CA">Front-End Sensado Óptico</text>
+      <text x="10" y="30" font-family="'JetBrains Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#69F0AE">4x LDR + 4k7 Divisor (0..3.3V)</text>
+      <text x="10" y="42" font-family="'JetBrains Mono', Consolas, monospace" font-size="8" fill="#A7F3D0">GPIO 36(F0), 39(F1), 34(F2), 35(F3)</text>
+      <text x="10" y="54" font-family="'JetBrains Mono', Consolas, monospace" font-size="8" fill="#A7F3D0">ADC1 12-bit · eFuse Vref Calibrada</text>
+      <text x="10" y="66" font-family="'JetBrains Mono', Consolas, monospace" font-size="8" fill="#34D399">8 muestras/canal ➔ Normalizado 10 bits</text>
+    </g>
+
+    <!-- Block 2: LEDC Hardware PWM & GPIO Direction -->
+    <g transform="translate(300, 26)">
+      <rect width="275" height="76" rx="6" fill="#07130D" stroke="#00E676" stroke-width="1" filter="url(#boxShadow)" />
+      <text x="10" y="17" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#B9F6CA">Periférico LEDC &amp; GPIOs</text>
+      <text x="10" y="30" font-family="'JetBrains Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#69F0AE">Timer LEDC @ 1 kHz · Resolución 10 bits</text>
+      <text x="10" y="42" font-family="'JetBrains Mono', Consolas, monospace" font-size="8" fill="#A7F3D0">CH0 (GPIO25) ➔ PWM Azimut (ENA)</text>
+      <text x="10" y="54" font-family="'JetBrains Mono', Consolas, monospace" font-size="8" fill="#A7F3D0">CH1 (GPIO26) ➔ PWM Elevación (ENB)</text>
+      <text x="10" y="66" font-family="'JetBrains Mono', Consolas, monospace" font-size="8" fill="#34D399">GPIO27 (DIR_AZ) · GPIO14 (DIR_EL)</text>
+    </g>
+
+    <!-- Block 3: Power Stage & Motors -->
+    <g transform="translate(595, 26)">
+      <rect width="275" height="76" rx="6" fill="#07130D" stroke="#00E676" stroke-width="1" filter="url(#boxShadow)" />
+      <text x="10" y="17" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="700" fill="#B9F6CA">Etapa Potencia &amp; Actuadores</text>
+      <text x="10" y="30" font-family="'JetBrains Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#69F0AE">Puente H Dual L298N (Vmot = 9V / 12V)</text>
+      <text x="10" y="42" font-family="'JetBrains Mono', Consolas, monospace" font-size="8" fill="#A7F3D0">Diodos de protección FR107 (flyback)</text>
+      <text x="10" y="54" font-family="'JetBrains Mono', Consolas, monospace" font-size="8" fill="#A7F3D0">Motor DC Azimut (IGNIS / Mabuchi)</text>
+      <text x="10" y="66" font-family="'JetBrains Mono', Consolas, monospace" font-size="8" fill="#34D399">Motor DC Elevación con caja reductora</text>
+    </g>
+  </g>
+
+  <!-- ==================== BARRA INFERIOR DE LEYENDA CROMÁTICA ==================== -->
+  <g transform="translate(36, 658)">
+    <rect width="888" height="42" rx="6" fill="#0A0E13" stroke="#1D2A38" stroke-width="1" />
+    
+    <!-- Item 1: Clientes (Cian) -->
+    <g transform="translate(20, 13)">
+      <rect width="14" height="14" rx="3" fill="#00E5FF" />
+      <text x="22" y="11" font-family="'JetBrains Mono', Consolas, monospace" font-size="9" font-weight="600" fill="#E0F7FA">Clientes / Telemetría</text>
+    </g>
+
+    <!-- Item 2: Seguridad (Rojo) -->
+    <g transform="translate(195, 13)">
+      <rect width="14" height="14" rx="3" fill="#FF5252" />
+      <text x="22" y="11" font-family="'JetBrains Mono', Consolas, monospace" font-size="9" font-weight="600" fill="#FFCDD2">Seguridad / Supervisión</text>
+    </g>
+
+    <!-- Item 3: Dominio (Ámbar) -->
+    <g transform="translate(385, 13)">
+      <rect width="14" height="14" rx="3" fill="#FFB300" />
+      <text x="22" y="11" font-family="'JetBrains Mono', Consolas, monospace" font-size="9" font-weight="600" fill="#FFE082">Dominio / Lazo PI</text>
+    </g>
+
+    <!-- Item 4: Planificador (Púrpura) -->
+    <g transform="translate(555, 13)">
+      <rect width="14" height="14" rx="3" fill="#B388FF" />
+      <text x="22" y="11" font-family="'JetBrains Mono', Consolas, monospace" font-size="9" font-weight="600" fill="#EDE7F6">Tareas / Scheduler</text>
+    </g>
+
+    <!-- Item 5: Infraestructura (Verde) -->
+    <g transform="translate(725, 13)">
+      <rect width="14" height="14" rx="3" fill="#00E676" />
+      <text x="22" y="11" font-family="'JetBrains Mono', Consolas, monospace" font-size="9" font-weight="600" fill="#B9F6CA">Hardware / Potencia</text>
+    </g>
+  </g>
+</svg>

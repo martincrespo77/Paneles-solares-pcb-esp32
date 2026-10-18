@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" width="760" height="190">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B0F14" />
+      <stop offset="50%" stop-color="#0E141D" />
+      <stop offset="100%" stop-color="#070A0E" />
+    </linearGradient>
+
+    <!-- Neon Cyan-Emerald Gradient for Isotype -->
+    <linearGradient id="neonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00E5FF" />
+      <stop offset="100%" stop-color="#00FF9C" />
+    </linearGradient>
+
+    <!-- Solar Gold Gradient -->
+    <linearGradient id="solarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFD600" />
+      <stop offset="100%" stop-color="#FF9100" />
+    </linearGradient>
+
+    <!-- Tech Grid Pattern -->
+    <pattern id="techGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#16222F" stroke-width="0.8" opacity="0.3" />
+      <circle cx="20" cy="0" r="1" fill="#00E5FF" opacity="0.25" />
+    </pattern>
+
+    <!-- Glow Filter -->
+    <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Container Box -->
+  <rect x="2" y="2" width="756" height="186" rx="16" fill="url(#bgGrad)" stroke="#1C2A38" stroke-width="1.5" />
+  <rect x="2" y="2" width="756" height="186" rx="16" fill="url(#techGrid)" />
+
+  <!-- Accent Corner Highlights -->
+  <path d="M 18 2 L 40 2 A 1 1 0 0 0 40 2 L 18 2 A 16 16 0 0 0 2 18 L 2 40" fill="none" stroke="#00E5FF" stroke-width="2" opacity="0.6" />
+  <path d="M 742 188 L 720 188 A 1 1 0 0 0 720 188 L 742 188 A 16 16 0 0 0 758 172 L 758 150" fill="none" stroke="#00FF9C" stroke-width="2" opacity="0.6" />
+
+  <!-- ==================== LEFT: TECHNICAL ISOTYPE ==================== -->
+  <g transform="translate(92, 95)">
+    <!-- Circuit Ambient Rings -->
+    <circle cx="0" cy="0" r="68" fill="none" stroke="#1C2A38" stroke-width="1" stroke-dasharray="3, 4" opacity="0.7" />
+    <circle cx="0" cy="0" r="58" fill="#0B131B" stroke="#22364A" stroke-width="1.2" />
+
+    <!-- Hexagonal Enclosure -->
+    <polygon points="0,-48 41.5,-24 41.5,24 0,48 -41.5,24 -41.5,-24" fill="#070D13" stroke="url(#neonGrad)" stroke-width="2" filter="url(#neonGlow)" />
+
+    <!-- 2-Axis Tracking Crosshairs & Angular Vectors -->
+    <line x1="-36" y1="0" x2="36" y2="0" stroke="#00E5FF" stroke-width="1.2" stroke-dasharray="2, 2" opacity="0.8" />
+    <line x1="0" y1="-36" x2="0" y2="36" stroke="#00FF9C" stroke-width="1.2" stroke-dasharray="2, 2" opacity="0.8" />
+
+    <!-- Elevation Arc & Azimuth Orbital Arrows -->
+    <path d="M -26 -15 A 30 30 0 0 1 26 -15" fill="none" stroke="#00E5FF" stroke-width="1.5" stroke-dasharray="4, 3" />
+    <polygon points="27,-16 23,-21 29,-22" fill="#00E5FF" />
+    
+    <path d="M -26 15 A 30 30 0 0 0 26 15" fill="none" stroke="#00FF9C" stroke-width="1.5" stroke-dasharray="4, 3" />
+    <polygon points="-27,16 -23,21 -29,22" fill="#00FF9C" />
+
+    <!-- 4 LDR / Sensor Quadrant Cells [F0, F1 / F2, F3] -->
+    <rect x="-20" y="-20" width="16" height="16" rx="3" fill="#0E1E28" stroke="#00E5FF" stroke-width="1.2" />
+    <text x="-12" y="-9" font-family="'JetBrains Mono', Consolas, monospace" font-size="7" font-weight="700" fill="#00E5FF" text-anchor="middle">F0</text>
+
+    <rect x="4" y="-20" width="16" height="16" rx="3" fill="#0E1E28" stroke="#00E5FF" stroke-width="1.2" />
+    <text x="12" y="-9" font-family="'JetBrains Mono', Consolas, monospace" font-size="7" font-weight="700" fill="#00E5FF" text-anchor="middle">F1</text>
+
+    <rect x="-20" y="4" width="16" height="16" rx="3" fill="#0E1E28" stroke="#00FF9C" stroke-width="1.2" />
+    <text x="-12" y="15" font-family="'JetBrains Mono', Consolas, monospace" font-size="7" font-weight="700" fill="#00FF9C" text-anchor="middle">F2</text>
+
+    <rect x="4" y="4" width="16" height="16" rx="3" fill="#0E1E28" stroke="#00FF9C" stroke-width="1.2" />
+    <text x="12" y="15" font-family="'JetBrains Mono', Consolas, monospace" font-size="7" font-weight="700" fill="#00FF9C" text-anchor="middle">F3</text>
+
+    <!-- Central Sun Core Target -->
+    <circle cx="0" cy="0" r="5" fill="url(#solarGrad)" />
+    <circle cx="0" cy="0" r="2" fill="#FFFFFF" />
+  </g>
+
+  <!-- ==================== RIGHT: BRANDING & SPECS ==================== -->
+  <g transform="translate(182, 0)">
+    <!-- Top Pill / Context Badge -->
+    <g transform="translate(0, 26)">
+      <rect x="0" y="0" width="285" height="22" rx="11" fill="#111B24" stroke="#1D3344" stroke-width="1" />
+      <circle cx="11" cy="11" r="4" fill="#00FF9C" />
+      <text x="24" y="15" font-family="'JetBrains Mono', Consolas, monospace" font-size="9.5" font-weight="600" fill="#90CAF9" letter-spacing="1">FIE · TÉCNICAS DIGITALES 2 · CÁTEDRA</text>
+    </g>
+
+    <!-- Main Title -->
+    <text x="0" y="78" font-family="'JetBrains Mono', Consolas, monospace" font-size="29" font-weight="800" fill="#FFFFFF" letter-spacing="0.5">
+      SUN TRACKER <tspan fill="url(#neonGrad)">ESP32</tspan>
+    </text>
+
+    <!-- Subtitle / Academic Role -->
+    <text x="0" y="103" font-family="'JetBrains Mono', Consolas, monospace" font-size="12" font-weight="500" fill="#88A0B8" letter-spacing="0.2">
+      Controlador PI de Seguimiento Solar de 2 Ejes (Az/El) · Sistema Embebido Determinístico
+    </text>
+    <text x="0" y="121" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" font-weight="400" fill="#5C758A" letter-spacing="0.1">
+      Migración de Arquitectura AVR a SoC ESP32 con Telemetría en Tiempo Real y Fail-Safes
+    </text>
+
+    <!-- Tech Badges Row -->
+    <g transform="translate(0, 138)">
+      <!-- Badge 1: ESP32 -->
+      <g transform="translate(0, 0)">
+        <rect x="0" y="0" width="82" height="24" rx="5" fill="#0C1B26" stroke="#00E5FF" stroke-width="1" />
+        <text x="41" y="16" font-family="'JetBrains Mono', Consolas, monospace" font-size="9.5" font-weight="600" fill="#00E5FF" text-anchor="middle">ESP32-WROOM</text>
+      </g>
+
+      <!-- Badge 2: C++ / Arduino -->
+      <g transform="translate(90, 0)">
+        <rect x="0" y="0" width="76" height="24" rx="5" fill="#0D221C" stroke="#00FF9C" stroke-width="1" />
+        <text x="38" y="16" font-family="'JetBrains Mono', Consolas, monospace" font-size="9.5" font-weight="600" fill="#00FF9C" text-anchor="middle">ARDUINO C++</text>
+      </g>
+
+      <!-- Badge 3: PlatformIO -->
+      <g transform="translate(174, 0)">
+        <rect x="0" y="0" width="86" height="24" rx="5" fill="#241B08" stroke="#FFB300" stroke-width="1" />
+        <text x="43" y="16" font-family="'JetBrains Mono', Consolas, monospace" font-size="9.5" font-weight="600" fill="#FFB300" text-anchor="middle">PLATFORMIO</text>
+      </g>
+
+      <!-- Badge 4: Dual-Axis PI -->
+      <g transform="translate(268, 0)">
+        <rect x="0" y="0" width="84" height="24" rx="5" fill="#1C152B" stroke="#B388FF" stroke-width="1" />
+        <text x="42" y="16" font-family="'JetBrains Mono', Consolas, monospace" font-size="9.5" font-weight="600" fill="#B388FF" text-anchor="middle">LAZO PI (20ms)</text>
+      </g>
+
+      <!-- Badge 5: LEDC 10-bit PWM -->
+      <g transform="translate(360, 0)">
+        <rect x="0" y="0" width="94" height="24" rx="5" fill="#0C2029" stroke="#38BDF8" stroke-width="1" />
+        <text x="47" y="16" font-family="'JetBrains Mono', Consolas, monospace" font-size="9.5" font-weight="600" fill="#38BDF8" text-anchor="middle">PWM 10-BIT 1kHz</text>
+      </g>
+
+      <!-- Badge 6: KiCad Hardware -->
+      <g transform="translate(462, 0)">
+        <rect x="0" y="0" width="84" height="24" rx="5" fill="#0F1E19" stroke="#34D399" stroke-width="1" />
+        <text x="42" y="16" font-family="'JetBrains Mono', Consolas, monospace" font-size="9.5" font-weight="600" fill="#34D399" text-anchor="middle">KICAD 7 PCB</text>
+      </g>
+    </g>
+  </g>
+</svg>
