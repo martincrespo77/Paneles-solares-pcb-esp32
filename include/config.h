@@ -16,53 +16,39 @@
 // ============================================================================
 // PINES — ESP32 DOIT DevKit V1 (30 pines)
 // ============================================================================
-// Sensores LDR (divisor LDR a 3V3 + 4k7 a GND → mas luz = mas tension).
-// Todos en ADC1: el ADC2 queda inutilizable cuando el WiFi esta activo.
-// GPIO34..39 son solo-entrada y sin pull-up/pull-down internos (correcto para ADC).
-constexpr uint8_t PIN_F0 = 36;   // ADC1_CH0 (VP) — LDR0 superior izquierdo
-constexpr uint8_t PIN_F1 = 39;   // ADC1_CH3 (VN) — LDR1 superior derecho
-constexpr uint8_t PIN_F2 = 34;   // ADC1_CH6      — LDR2 inferior izquierdo
-constexpr uint8_t PIN_F3 = 35;   // ADC1_CH7      — LDR3 inferior derecho
+// Entradas: LDR (ADC1, divisor 3V3 -> LDR -> pin -> 4k7 a GND)
+constexpr uint8_t PIN_F0 = 36;  // J8.5, sup. izq.
+constexpr uint8_t PIN_F1 = 39;  // J8.4, sup. der.
+constexpr uint8_t PIN_F2 = 35;  // J8.2, inf. izq.
+constexpr uint8_t PIN_F3 = 34;  // J8.3, inf. der.
 
-// Salidas al puente H. Ninguno es strapping pin.
-// GPIO14 emite pulsos durante el boot (JTAG/SDIO): inocuo porque ENA/ENB
-// (GPIO25/26) arrancan en alta impedancia → poner pull-down de 10k en ENA/ENB.
-constexpr uint8_t PIN_PWM_AZ = 25;   // ENA — PWM azimut
-constexpr uint8_t PIN_PWM_EL = 26;   // ENB — PWM elevacion
-constexpr uint8_t PIN_DIR_AZ = 27;   // sentido azimut   (equiv. PB4)
-constexpr uint8_t PIN_DIR_EL = 14;   // sentido elevacion (equiv. PB5)
+// Salidas al L298N vía CNY74-4H (no inversor). ENA/ENB fijos a 5 V.
+// Motor A = azimut (J1), Motor B = elevación (J2)
+constexpr uint8_t PIN_AZ_A = 4;   // IN1
+constexpr uint8_t PIN_AZ_B = 17;  // IN2
+constexpr uint8_t PIN_EL_A = 19;  // IN3
+constexpr uint8_t PIN_EL_B = 21;  // IN4
 
-// LED integrado. GPIO2 es strapping pin (debe estar en LOW/flotante al
-// entrar en modo descarga); como salida de LED no interfiere.
-constexpr uint8_t PIN_STATUS = 2;
-
-// ============================================================================
-// FINALES DE CARRERA (opcional — deshabilitado hasta confirmar hardware)
-// ============================================================================
-// Contacto NC a GND recomendado (cable cortado = carrera activada = fail-safe).
-// Lectura con INPUT_PULLUP: LOW = libre, HIGH = activado/cable abierto.
-// Verificar en el PCB que estos GPIO esten libres antes de habilitar.
-#define USE_LIMIT_SWITCHES 0
-
-constexpr uint8_t PIN_LIM_AZ_POS = 32;   // azimut, sentido de error positivo
-constexpr uint8_t PIN_LIM_AZ_NEG = 33;   // azimut, sentido de error negativo
-constexpr uint8_t PIN_LIM_EL_POS = 18;   // elevacion, sentido de error positivo
-constexpr uint8_t PIN_LIM_EL_NEG = 19;   // elevacion, sentido de error negativo
+constexpr uint8_t PIN_STATUS = 2; // LED integrado
 
 // ============================================================================
 // SENTIDO DE GIRO — replica literal del AVR
 // ============================================================================
-//   PID_Elev.c: u >= 0 → PORTB |= 0x20 (PB5 = 1) → DIR_EL HIGH
-//   PID_Azim.c: u >= 0 → PORTB &= 0xEF (PB4 = 0) → DIR_AZ LOW
+//   PID_Elev.c: u >= 0 → PORTB |= 0x20 (PB5 = 1) → sentido "alto"
+//   PID_Azim.c: u >= 0 → PORTB &= 0xEF (PB4 = 0) → sentido "bajo"
+// Sentido "alto" = PWM en la entrada A; sentido "bajo" = PWM en la entrada B.
+// *_INVERT = true → u >= 0 mueve el motor por la entrada B.
 // Si un motor gira al reves en banco, invertir aqui (no en el cableado).
-constexpr uint8_t DIR_EL_POSITIVE_LEVEL = HIGH;
-constexpr uint8_t DIR_AZ_POSITIVE_LEVEL = LOW;
+constexpr bool EL_INVERT = false;
+constexpr bool AZ_INVERT = true;
 
 // ============================================================================
 // LEDC (PWM por hardware)
 // ============================================================================
-constexpr uint8_t  LEDC_CH_AZ    = 0;      // canales 0 y 1 → mismo timer (0)
-constexpr uint8_t  LEDC_CH_EL    = 1;
+constexpr uint8_t  LEDC_CH_AZ_A  = 0;      // canales 0 y 1 → timer 0
+constexpr uint8_t  LEDC_CH_AZ_B  = 1;
+constexpr uint8_t  LEDC_CH_EL_A  = 2;      // canales 2 y 3 → timer 1
+constexpr uint8_t  LEDC_CH_EL_B  = 3;
 constexpr uint32_t LEDC_FREQ_HZ  = 1000;   // 1 kHz — adecuado para L298/L298N
 constexpr uint8_t  LEDC_RES_BITS = 10;     // 0..1023, igual que OCR1x del AVR
 constexpr int      PWM_MAX       = (1 << LEDC_RES_BITS) - 1;
@@ -99,6 +85,14 @@ constexpr float DEAD_BAND = 5.0f;    // cuentas ADC (escala 10 bits)
 // ============================================================================
 constexpr uint32_t CONTROL_PERIOD_MS   = 20;    // Ts = 20 ms → 50 Hz
 constexpr uint32_t TELEMETRY_PERIOD_MS = 500;
+
+// Modo banco: telemetria detallada y legible (LDR en cuentas y mV, error,
+// salida del PI y nivel aplicado en IN1..IN4) para probar sensores y la
+// reaccion de la placa sin motores. Se imprime un reporte por cada Enter en
+// el monitor serie. 0 = linea compacta automatica cada TELEMETRY_PERIOD_MS.
+#ifndef BENCH_MODE
+#define BENCH_MODE 1
+#endif
 constexpr uint32_t HEARTBEAT_PERIOD_MS = 1000;
 constexpr uint32_t DIR_CHANGE_DEADTIME_MS = 40; // PWM=0 antes de invertir giro
 

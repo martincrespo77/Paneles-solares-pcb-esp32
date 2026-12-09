@@ -5,16 +5,6 @@
  *          ESP32 DOIT DevKit V1 con PlatformIO/Arduino. Pines y calibracion en
  *          include/config.h.
  *
- * Fuente original: docs/legacy/firmware_avr/popo/{PID_Azim.c, PID_Elev.c,
- *                  Leo_Fotos.c, Constantes.c, PWM.c, PORT.c}
- *
- * Mapeo AVR -> ESP32
- * ------------------
- *   ADC0..ADC3 (FOTO0..3) -> GPIO36, GPIO39, GPIO34, GPIO35 (ADC1)
- *   OC1A / PB1  -> GPIO25   (LEDC CH0 — PWM azimut)
- *   OC1B / PB2  -> GPIO26   (LEDC CH1 — PWM elevacion)
- *   PB4         -> GPIO27   (sentido azimut)
- *   PB5         -> GPIO14   (sentido elevacion)
  *
  * Arquitectura: loop() no bloqueante, planificado con millis() a Ts fijo.
  * Estados: TRACKING (lazo PI activo), NIGHT (oscuridad, motores parados),
@@ -54,43 +44,39 @@ static void pwmWrite(uint8_t pin, uint8_t ch, uint32_t duty) {
 struct Axis {
     float       kp;
     float       ki;
-    uint8_t     pinPwm;
-    uint8_t     pinDir;
-    uint8_t     ledcCh;
-    uint8_t     dirPositiveLevel;
-    uint8_t     pinLimPos;
-    uint8_t     pinLimNeg;
+    uint8_t     pinA;
+    uint8_t     pinB;
+    uint8_t     chA;
+    uint8_t     chB;
+    bool        invert;         // true → u >= 0 se aplica por la entrada B
 
     // Estado
     float    integral;
-    int8_t   dirSign;       // sentido cargado en el pin DIR: +1, -1, 0 (ninguno aun)
+    int8_t   dirSign;       // sentido habilitado: +1, -1, 0 (ninguno aun)
     uint32_t lastDriveMs;   // ultimo instante con PWM > 0
     int      pwm;           // ultima salida aplicada (telemetria)
+    float    err;           // ultimo error recibido (telemetria)
+    float    u;             // ultima salida del PI antes de saturar (telemetria)
 };
 
-static Axis axisAz = {KP_AZ, KI_AZ, PIN_PWM_AZ, PIN_DIR_AZ, LEDC_CH_AZ,
-                      DIR_AZ_POSITIVE_LEVEL, PIN_LIM_AZ_POS, PIN_LIM_AZ_NEG,
-                      0.0f, 0, 0, 0};
-static Axis axisEl = {KP_EL, KI_EL, PIN_PWM_EL, PIN_DIR_EL, LEDC_CH_EL,
-                      DIR_EL_POSITIVE_LEVEL, PIN_LIM_EL_POS, PIN_LIM_EL_NEG,
-                      0.0f, 0, 0, 0};
+static Axis axisAz = {KP_AZ, KI_AZ, PIN_AZ_A, PIN_AZ_B, LEDC_CH_AZ_A, LEDC_CH_AZ_B,
+                      AZ_INVERT, 0.0f, 0, 0, 0, 0.0f, 0.0f};
+static Axis axisEl = {KP_EL, KI_EL, PIN_EL_A, PIN_EL_B, LEDC_CH_EL_A, LEDC_CH_EL_B,
+                      EL_INVERT, 0.0f, 0, 0, 0, 0.0f, 0.0f};
 
-/** Carrera activada en el sentido pedido (siempre false si no hay finales). */
-static bool limitActive(const Axis& ax, int8_t sign) {
-#if USE_LIMIT_SWITCHES
-    return digitalRead(sign > 0 ? ax.pinLimPos : ax.pinLimNeg) == HIGH;
-#else
-    (void)ax;
-    (void)sign;
-    return false;
-#endif
+/** Aplica el duty en la entrada del sentido `sign`; la otra queda en 0. */
+static void driveAxis(const Axis& ax, int8_t sign, uint32_t duty) {
+    const bool useA = (sign > 0) != ax.invert;
+    pwmWrite(ax.pinA, ax.chA, (sign != 0 && useA)  ? duty : 0);
+    pwmWrite(ax.pinB, ax.chB, (sign != 0 && !useA) ? duty : 0);
 }
 
-/** Motor detenido e integrador en cero. No toca DIR. */
+/** Motor detenido (ambas entradas en 0) e integrador en cero. */
 static void stopAxis(Axis& ax) {
-    pwmWrite(ax.pinPwm, ax.ledcCh, 0);
+    driveAxis(ax, 0, 0);
     ax.pwm      = 0;
     ax.integral = 0.0f;
+    ax.u        = 0.0f;
 }
 
 /**
@@ -110,17 +96,12 @@ static void updateAxis(Axis& ax, float error, uint32_t now) {
 
     ax.integral = constrain(ax.integral + error, -RESET_AW, RESET_AW);
     const float u = ax.kp * error + ax.ki * ax.integral;
+    ax.u = u;
 
     // Truncado a entero igual que el (int) del AVR; u >= 0 → sentido positivo.
     const int    raw  = static_cast<int>(u);
     const int8_t sign = (raw >= 0) ? 1 : -1;
     int          duty = min(abs(raw), PWM_MAX);
-
-    // Final de carrera: no empujar contra el tope ni acumular integral.
-    if (limitActive(ax, sign)) {
-        stopAxis(ax);
-        return;
-    }
 
     // Inversion de giro: esperar con PWM = 0 para no invertir un motor en
     // marcha (pico de corriente en el puente H).
@@ -128,13 +109,11 @@ static void updateAxis(Axis& ax, float error, uint32_t now) {
         if (ax.dirSign != 0 && now - ax.lastDriveMs < DIR_CHANGE_DEADTIME_MS) {
             duty = 0;
         } else {
-            const uint8_t neg = (ax.dirPositiveLevel == HIGH) ? LOW : HIGH;
-            digitalWrite(ax.pinDir, sign > 0 ? ax.dirPositiveLevel : neg);
             ax.dirSign = sign;
         }
     }
 
-    pwmWrite(ax.pinPwm, ax.ledcCh, static_cast<uint32_t>(duty));
+    driveAxis(ax, ax.dirSign, static_cast<uint32_t>(duty));
     ax.pwm = duty;
     if (duty > 0) ax.lastDriveMs = now;
 }
@@ -235,25 +214,82 @@ static void updateStatusLed(uint32_t now) {
 }
 
 // ============================================================================
+// TELEMETRIA DE BANCO (BENCH_MODE)
+// ============================================================================
+#if BENCH_MODE
+static int countsToMv(int counts) {
+    return (counts * static_cast<int>(ADC_FULL_MV) + ADC_MAX_COUNT / 2) / ADC_MAX_COUNT;
+}
+
+/**
+ * Una linea por eje: error, integral, salida del PI, nivel en cada entrada
+ * del L298N y el sentido pedido en palabras (segun que LDR recibe mas luz).
+ */
+static void printAxisBench(const char* name, const Axis& ax,
+                           const char* inA, const char* inB,
+                           const char* posDir, const char* negDir) {
+    const bool useA = (ax.dirSign > 0) != ax.invert;
+    const int  pct  = (ax.pwm * 100 + PWM_MAX / 2) / PWM_MAX;
+    const int  dutyA = (ax.pwm > 0 && useA)  ? ax.pwm : 0;
+    const int  dutyB = (ax.pwm > 0 && !useA) ? ax.pwm : 0;
+
+    char action[40];
+    if (state != State::TRACKING) {
+        snprintf(action, sizeof(action), "PARADO (estado %s)", stateName(state));
+    } else if (fabsf(ax.err) <= DEAD_BAND) {
+        snprintf(action, sizeof(action), "PARADO (zona muerta)");
+    } else if (ax.pwm == 0) {
+        snprintf(action, sizeof(action), "PARADO (espera inversion)");
+    } else {
+        snprintf(action, sizeof(action), "GIRA hacia %s %3d%%",
+                 ax.dirSign > 0 ? posDir : negDir, pct);
+    }
+
+    Serial.printf(" %s  e=%+6.1f  I=%+6.1f  u=%+7.1f | %s=%4d %s=%4d | %s\n",
+                  name, ax.err, ax.integral, ax.u, inA, dutyA, inB, dutyB, action);
+}
+
+static void printBench(uint32_t now, int F0, int F1, int F2, int F3,
+                       int avg, int minF, uint32_t overruns) {
+    const int maxF = max(max(F0, F1), max(F2, F3));
+    Serial.printf("---- t=%7.1fs  estado=%s  ovr=%lu ----\n",
+                  now / 1000.0f, stateName(state), static_cast<unsigned long>(overruns));
+    Serial.printf(" LDR  sup.izq F0=%4d (%4d mV)   sup.der F1=%4d (%4d mV)\n",
+                  F0, countsToMv(F0), F1, countsToMv(F1));
+    Serial.printf("      inf.izq F2=%4d (%4d mV)   inf.der F3=%4d (%4d mV)\n",
+                  F2, countsToMv(F2), F3, countsToMv(F3));
+    Serial.printf("      prom=%4d  min=%4d  max=%4d  dispersion=%4d\n",
+                  avg, minF, maxF, maxF - minF);
+    printAxisBench("AZ", axisAz, "IN1", "IN2", "DER", "IZQ");
+    printAxisBench("EL", axisEl, "IN3", "IN4", "ABAJO", "ARRIBA");
+    Serial.println(" [Enter] = nueva medicion");
+}
+
+/** true si llego Enter por el monitor serie. Descarta el resto de la entrada
+ *  (el monitor puede mandar CR+LF: cuenta como una sola pulsacion). */
+static bool enterPressed() {
+    bool pressed = false;
+    while (Serial.available() > 0) {
+        const int c = Serial.read();
+        if (c == '\r' || c == '\n') pressed = true;
+    }
+    return pressed;
+}
+#endif
+
+// ============================================================================
 // SETUP
 // ============================================================================
 void setup() {
     // Salidas de potencia primero: motores parados lo antes posible.
-    pwmInit(PIN_PWM_AZ, LEDC_CH_AZ);
-    pwmInit(PIN_PWM_EL, LEDC_CH_EL);
-    pwmWrite(PIN_PWM_AZ, LEDC_CH_AZ, 0);
-    pwmWrite(PIN_PWM_EL, LEDC_CH_EL, 0);
+    pwmInit(PIN_AZ_A, LEDC_CH_AZ_A);
+    pwmInit(PIN_AZ_B, LEDC_CH_AZ_B);
+    pwmInit(PIN_EL_A, LEDC_CH_EL_A);
+    pwmInit(PIN_EL_B, LEDC_CH_EL_B);
+    stopAxis(axisAz);
+    stopAxis(axisEl);
 
-    pinMode(PIN_DIR_AZ, OUTPUT);  digitalWrite(PIN_DIR_AZ, LOW);
-    pinMode(PIN_DIR_EL, OUTPUT);  digitalWrite(PIN_DIR_EL, LOW);
     pinMode(PIN_STATUS, OUTPUT);  digitalWrite(PIN_STATUS, LOW);
-
-#if USE_LIMIT_SWITCHES
-    pinMode(PIN_LIM_AZ_POS, INPUT_PULLUP);
-    pinMode(PIN_LIM_AZ_NEG, INPUT_PULLUP);
-    pinMode(PIN_LIM_EL_POS, INPUT_PULLUP);
-    pinMode(PIN_LIM_EL_NEG, INPUT_PULLUP);
-#endif
 
     // ADC: 12 bits, atenuacion 11 dB (rango util ~0.15..2.45 V lineal)
     analogReadResolution(12);
@@ -271,7 +307,9 @@ void setup() {
     Serial.printf(" Kp=%.2f Ki=%.2f Reset_aw=%.0f DB=%.0f Ts=%lums\n",
                   KP_AZ, KI_AZ, RESET_AW, DEAD_BAND,
                   static_cast<unsigned long>(CONTROL_PERIOD_MS));
-    Serial.printf(" Finales de carrera: %s\n", USE_LIMIT_SWITCHES ? "SI" : "NO");
+#if BENCH_MODE
+    Serial.println(" MODO BANCO: presionar Enter para medir");
+#endif
     Serial.println("============================================");
 
 #if USE_LOOP_WDT
@@ -314,6 +352,8 @@ void loop() {
     //    Azimut:    derecha  (F1+F3) - izquierda (F0+F2)
     const float errEl = static_cast<float>(F2 + F3 - F0 - F1) / 2.0f;
     const float errAz = static_cast<float>(F1 + F3 - F0 - F2) / 2.0f;
+    axisEl.err = errEl;
+    axisAz.err = errAz;
 
     // 4. Lazo PI + salida al puente H
     if (state == State::TRACKING) {
@@ -322,6 +362,13 @@ void loop() {
     }
 
     // 5. Telemetria
+#if BENCH_MODE
+    // Modo banco: un reporte por cada Enter en el monitor serie.
+    (void)lastTelemetry;
+    if (enterPressed()) {
+        printBench(now, F0, F1, F2, F3, avg, minF, overruns);
+    }
+#else
     if (now - lastTelemetry >= TELEMETRY_PERIOD_MS) {
         lastTelemetry = now;
         Serial.printf(
@@ -333,4 +380,5 @@ void loop() {
             axisEl.dirSign < 0 ? '-' : '+', axisEl.pwm,
             static_cast<unsigned long>(overruns));
     }
+#endif
 }
