@@ -11,6 +11,7 @@
  *          SENSOR_FAULT (LDR desconectado, motores parados).
  */
 
+
 #include <Arduino.h>
 #include "config.h"
 

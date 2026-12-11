@@ -17,10 +17,10 @@
 // PINES — ESP32 DOIT DevKit V1 (30 pines)
 // ============================================================================
 // Entradas: LDR (ADC1, divisor 3V3 -> LDR -> pin -> 4k7 a GND)
-constexpr uint8_t PIN_F0 = 36;  // J8.5, sup. izq.
-constexpr uint8_t PIN_F1 = 39;  // J8.4, sup. der.
-constexpr uint8_t PIN_F2 = 35;  // J8.2, inf. izq.
-constexpr uint8_t PIN_F3 = 34;  // J8.3, inf. der.
+constexpr uint8_t PIN_F0 = 35;  // J8.2, sup. izq.
+constexpr uint8_t PIN_F1 = 34;  // J8.3, sup. der.
+constexpr uint8_t PIN_F2 = 39;  // J8.4, inf. izq.
+constexpr uint8_t PIN_F3 = 36;  // J8.5, inf. der.
 
 // Salidas al L298N vía CNY74-4H (no inversor). ENA/ENB fijos a 5 V.
 // Motor A = azimut (J1), Motor B = elevación (J2)
